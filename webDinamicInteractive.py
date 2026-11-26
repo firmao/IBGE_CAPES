@@ -447,10 +447,10 @@ def run_gcn_crosswalk(
             if score >= config.similarity_threshold:
                 discovered_links.append(
                     {
-                        "ibge_id": node_meta[i]["entity_id"],
-                        "ibge_name": node_meta[i]["name"],
-                        "capes_id": node_meta[j]["entity_id"],
-                        "capes_name": node_meta[j]["name"],
+                        "dataset1_id": node_meta[i]["entity_id"],
+                        "dataset1_name": node_meta[i]["name"],
+                        "dataset2_id": node_meta[j]["entity_id"],
+                        "dataset2_name": node_meta[j]["name"],
                         "cosine_similarity": round(score, 4),
                         "predicate": "xwalk:hasAcademicSynergy",
                     }
@@ -499,8 +499,8 @@ def build_rdf_graph(
             g.add((uri, XWALK_NS.capesGrade, Literal(float(row["capes_grade"]), datatype=XSD.float)))
 
     for link in discovered_links:
-        i_uri = IBGE_NS[f"M_{re.sub(r'\\W+', '_', str(link['ibge_id']))}"]
-        c_uri = CAPES_NS[f"P_{re.sub(r'\\W+', '_', str(link['capes_id']))}"]
+        i_uri = IBGE_NS[f"M_{re.sub(r'\\W+', '_', str(link['dataset1_id']))}"]
+        c_uri = CAPES_NS[f"P_{re.sub(r'\\W+', '_', str(link['dataset2_id']))}"]
         g.add((i_uri, XWALK_NS.hasAcademicSynergy, c_uri))
         g.add((c_uri, XWALK_NS.impactsMunicipality, i_uri))
 
@@ -516,12 +516,12 @@ def format_kg_context(
     lines = ["=== VERIFIED SYMBOLIC KNOWLEDGE GRAPH TRIPLES (FACTUAL ANCHORS) ==="]
     for _, row in ibge_df.iterrows():
         lines.append(
-            f"[IBGE Municipality] ID={row.get('entity_id')} | Name={row.get('name')} | "
+            f"[Dataset 1] ID={row.get('entity_id')} | Name={row.get('name')} | "
             f"GDP_pc={row.get('gdp_per_capita', 'N/A')} | Gini={row.get('gini', 'N/A')}"
         )
     for _, row in capes_df.iterrows():
         lines.append(
-            f"[CAPES Program] ID={row.get('entity_id')} | Name={row.get('name')} | "
+            f"[Dataset 2] ID={row.get('entity_id')} | Name={row.get('name')} | "
             f"Grade={row.get('capes_grade', 'N/A')} | LogisticsTheses={row.get('logistics_theses', 'N/A')}"
         )
     lines.append("--- GCN-Discovered Crosswalk Links ---")
@@ -530,8 +530,8 @@ def format_kg_context(
     else:
         for lnk in discovered_links[:limit_links]:
             lines.append(
-                f"ibge:{lnk['ibge_id']} ({lnk['ibge_name']}) --[xwalk:hasAcademicSynergy | sim={lnk['cosine_similarity']}]--> "
-                f"capes:{lnk['capes_id']} ({lnk['capes_name']})"
+                f"dataset1:{lnk['dataset1_id']} ({lnk['dataset1_name']}) --[xwalk:hasAcademicSynergy | sim={lnk['cosine_similarity']}]--> "
+                f"dataset2:{lnk['dataset2_id']} ({lnk['dataset2_name']})"
             )
     return "\n".join(lines)
 
@@ -765,7 +765,7 @@ def evaluate_hallucination(
             code in known_ids for code in c_codes
         )
         mentions_link = any(
-            str(lnk["ibge_name"]).lower() in c_low and str(lnk["capes_name"]).lower().split()[0] in c_low
+            str(lnk["dataset1_name"]).lower() in c_low and str(lnk["dataset2_name"]).lower().split()[0] in c_low
             for lnk in discovered_links
         )
 
@@ -824,8 +824,8 @@ def build_latent_figure(
     # Draw dashed crosswalk connectors for discovered links
     id_to_idx = {m["entity_id"]: idx for idx, m in enumerate(node_meta)}
     for lnk in discovered_links:
-        i_idx = id_to_idx.get(str(lnk["ibge_id"]))
-        c_idx = id_to_idx.get(str(lnk["capes_id"]))
+        i_idx = id_to_idx.get(str(lnk["dataset1_id"]))
+        c_idx = id_to_idx.get(str(lnk["dataset2_id"]))
         if i_idx is not None and c_idx is not None:
             fig.add_trace(
                 go.Scatter(
@@ -834,7 +834,7 @@ def build_latent_figure(
                     mode="lines",
                     line=dict(color="rgba(120,120,120,0.45)", width=1.2, dash="dash"),
                     hoverinfo="text",
-                    text=f"Crosswalk sim={lnk['cosine_similarity']}: {lnk['ibge_name']} ↔ {lnk['capes_name']}",
+                    text=f"Crosswalk sim={lnk['cosine_similarity']}: {lnk['dataset1_name']} ↔ {lnk['dataset2_name']}",
                     showlegend=False,
                 )
             )
@@ -844,7 +844,7 @@ def build_latent_figure(
             x=ibge_x,
             y=ibge_y,
             mode="markers+text",
-            name="IBGE (Municipal Nodes)",
+            name="Dataset 1 (Municipal Nodes)",
             text=[m["name"] for m in node_meta[:n_ibge]],
             textposition="top center",
             hovertext=ibge_labels,
@@ -857,7 +857,7 @@ def build_latent_figure(
             x=capes_x,
             y=capes_y,
             mode="markers+text",
-            name="CAPES (Academic Nodes)",
+            name="Dataset 2 (Academic Nodes)",
             text=[m["entity_id"] for m in node_meta[n_ibge:]],
             textposition="bottom center",
             hovertext=capes_labels,
@@ -954,35 +954,35 @@ def main() -> None:
     col_u1, col_u2 = st.columns(2)
     with col_u1:
         ibge_file = st.file_uploader(
-            "Upload IBGE Dataset (.csv, .ttl, .rdf, .jsonld)",
+            "Upload Dataset 1 (.csv, .ttl, .rdf, .jsonld)",
             type=["csv", "ttl", "rdf", "xml", "jsonld", "nt", "n3"],
             key="ibge_uploader",
         )
     with col_u2:
         capes_file = st.file_uploader(
-            "Upload CAPES Dataset (.csv, .ttl, .rdf, .jsonld)",
+            "Upload Dataset 2 (.csv, .ttl, .rdf, .jsonld)",
             type=["csv", "ttl", "rdf", "xml", "jsonld", "nt", "n3"],
             key="capes_uploader",
         )
 
     default_ibge, default_capes = get_default_datasets()
     try:
-        ibge_df, ibge_status = load_uploaded_dataset(ibge_file, "IBGE", default_ibge)
-        capes_df, capes_status = load_uploaded_dataset(capes_file, "CAPES", default_capes)
+        ibge_df, ibge_status = load_uploaded_dataset(ibge_file, "Dataset 1", default_ibge)
+        capes_df, capes_status = load_uploaded_dataset(capes_file, "Dataset 2", default_capes)
     except Exception as exc:
         st.error(f"Error parsing uploaded dataset: {exc}")
-        ibge_df, ibge_status = default_ibge, "Fallback sample (IBGE)"
-        capes_df, capes_status = default_capes, "Fallback sample (CAPES)"
+        ibge_df, ibge_status = default_ibge, "Fallback sample (Dataset 1)"
+        capes_df, capes_status = default_capes, "Fallback sample (Dataset 2)"
 
     st.info(f"**Active Sources:** {ibge_status}  |  {capes_status}")
 
-    with st.expander("Preview Loaded IBGE & CAPES Tables"):
+    with st.expander("Preview Loaded Dataset Tables"):
         p_col1, p_col2 = st.columns(2)
         with p_col1:
-            st.markdown("**IBGE Entities**")
+            st.markdown("**Dataset 1 Entities**")
             st.dataframe(ibge_df, use_container_width=True)
         with p_col2:
-            st.markdown("**CAPES Entities**")
+            st.markdown("**Dataset 2 Entities**")
             st.dataframe(capes_df, use_container_width=True)
 
     # -----------------------------------------------------------------------
@@ -1017,8 +1017,8 @@ def main() -> None:
     kg_context = format_kg_context(ibge_df, capes_df, discovered_links)
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("IBGE Nodes", len(ibge_df))
-    m2.metric("CAPES Nodes", len(capes_df))
+    m1.metric("Dataset 1 Nodes", len(ibge_df))
+    m2.metric("Dataset 2 Nodes", len(capes_df))
     m3.metric("Discovered Crosswalk Links", len(discovered_links))
     m4.metric("RDF Graph Triples", len(rdf_graph))
 

@@ -1,0 +1,33 @@
+@prefix capes: <http://dadosabertos.capes.gov.br/id/programa/> .
+@prefix xwalk: <http://purl.org/hnsa/crosswalk#> .
+@prefix schema: <http://schema.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+capes:P_32001010 a schema:EducationalOccupationalProgram ;
+    rdfs:label "UFMG - PPG em Saúde Coletiva e Informática em Saúde (Belo Horizonte)"^^xsd:string ;
+    xwalk:capesId "32001010"^^xsd:string ;
+    xwalk:capesGrade "6.0"^^xsd:float ;
+    xwalk:grantFunding "1450.0"^^xsd:float ;
+    xwalk:translationalScore "0.89"^^xsd:float .
+
+capes:P_42001014 a schema:EducationalOccupationalProgram ;
+    rdfs:label "UFRGS - PPG em Medicina e Ciências Biomédicas (Porto Alegre)"^^xsd:string ;
+    xwalk:capesId "42001014"^^xsd:string ;
+    xwalk:capesGrade "7.0"^^xsd:float ;
+    xwalk:grantFunding "1510.0"^^xsd:float ;
+    xwalk:translationalScore "0.93"^^xsd:float .
+
+capes:P_33009011 a schema:EducationalOccupationalProgram ;
+    rdfs:label "UNIFESP - PPG em Saúde Marítima e Ambiental (Santos)"^^xsd:string ;
+    xwalk:capesId "33009011"^^xsd:string ;
+    xwalk:capesGrade "5.0"^^xsd:float ;
+    xwalk:grantFunding "1280.0"^^xsd:float ;
+    xwalk:translationalScore "0.72"^^xsd:float .
+
+capes:P_23002018 a schema:EducationalOccupationalProgram ;
+    rdfs:label "UFRN - PPG em Saúde Pública e Inovação Territorial (Natal)"^^xsd:string ;
+    xwalk:capesId "23002018"^^xsd:string ;
+    xwalk:capesGrade "4.0"^^xsd:float ;
+    xwalk:grantFunding "760.0"^^xsd:float ;
+    xwalk:translationalScore "0.54"^^xsd:float .

@@ -1,0 +1,33 @@
+@prefix ibge: <http://data.ibge.gov.br/id/municipio/> .
+@prefix xwalk: <http://purl.org/hnsa/crosswalk#> .
+@prefix dbo: <http://dbpedia.org/ontology/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ibge:M_3106200 a dbo:Municipality ;
+    rdfs:label "Belo Horizonte"^^xsd:string ;
+    xwalk:ibgeCode "3106200"^^xsd:string ;
+    xwalk:gdpPerCapita "51.2"^^xsd:float ;
+    xwalk:healthSpendPerCapita "1420.0"^^xsd:float ;
+    xwalk:biotechIndex "0.88"^^xsd:float .
+
+ibge:M_4314902 a dbo:Municipality ;
+    rdfs:label "Porto Alegre"^^xsd:string ;
+    xwalk:ibgeCode "4314902"^^xsd:string ;
+    xwalk:gdpPerCapita "53.8"^^xsd:float ;
+    xwalk:healthSpendPerCapita "1495.0"^^xsd:float ;
+    xwalk:biotechIndex "0.91"^^xsd:float .
+
+ibge:M_3548500 a dbo:Municipality ;
+    rdfs:label "Santos"^^xsd:string ;
+    xwalk:ibgeCode "3548500"^^xsd:string ;
+    xwalk:gdpPerCapita "56.4"^^xsd:float ;
+    xwalk:healthSpendPerCapita "1310.0"^^xsd:float ;
+    xwalk:biotechIndex "0.74"^^xsd:float .
+
+ibge:M_2408102 a dbo:Municipality ;
+    rdfs:label "Natal"^^xsd:string ;
+    xwalk:ibgeCode "2408102"^^xsd:string ;
+    xwalk:gdpPerCapita "26.1"^^xsd:float ;
+    xwalk:healthSpendPerCapita "780.0"^^xsd:float ;
+    xwalk:biotechIndex "0.55"^^xsd:float .
